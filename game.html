@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♟</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <!-- ── Overlay: Waiting ── -->
+  <div class="overlay" id="overlay-waiting">
+    <div class="overlay-box">
+      <div class="overlay-icon">⏳</div>
+      <h2>Waiting for opponent</h2>
+      <p>Share this link:</p>
+      <div class="share-row">
+        <div class="share-link" id="overlay-link"></div>
+        <button class="copy-btn" id="overlay-copy">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Overlay: Game Over ── -->
+  <div class="overlay hidden" id="overlay-gameover">
+    <div class="overlay-box">
+      <div class="overlay-icon" id="go-icon">♟</div>
+      <h2 id="go-title">Game Over</h2>
+      <p id="go-reason"></p>
+      <div style="display:flex;gap:12px;margin-top:20px;">
+        <a href="/" class="btn">New Game</a>
+        <button class="btn secondary" id="go-rematch">Rematch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Draw offer banner ── -->
+  <div class="banner hidden" id="draw-banner">
+    <span>Opponent offers a draw</span>
+    <button class="banner-btn accept" id="draw-accept">Accept</button>
+    <button class="banner-btn decline" id="draw-decline">Decline</button>
+  </div>
+
+  <!-- ── Main layout ── -->
+  <div class="app">
+
+    <!-- ── Top bar ── -->
+    <header class="topbar">
+      <a href="/" class="logo-link">♟ Chess</a>
+      <div class="game-code" id="game-code-display"></div>
+      <button class="share-btn" id="topbar-copy">Copy Link</button>
+    </header>
+
+    <main class="game-layout">
+
+      <!-- ── Left panel ── -->
+      <aside class="side-panel left-panel">
+        <!-- Black player (top) -->
+        <div class="player-card" id="card-black">
+          <div class="player-avatar black">♚</div>
+          <div class="player-info">
+            <span class="player-name">Black</span>
+            <span class="player-status" id="status-black">Waiting…</span>
+          </div>
+          <div class="clock" id="clock-black">–:––</div>
+        </div>
+
+        <div class="captured-row" id="captured-by-white"></div>
+        <div class="score-diff" id="score-diff-top"></div>
+
+        <div class="spacer"></div>
+
+        <div class="captured-row" id="captured-by-black"></div>
+
+        <!-- White player (bottom) -->
+        <div class="player-card" id="card-white">
+          <div class="player-avatar white">♔</div>
+          <div class="player-info">
+            <span class="player-name">White</span>
+            <span class="player-status" id="status-white">You</span>
+          </div>
+          <div class="clock" id="clock-white">–:––</div>
+        </div>
+      </aside>
+
+      <!-- ── Board ── -->
+      <section class="board-section">
+        <div class="board-wrap">
+          <div class="board" id="board"></div>
+          <div class="coord-files" id="coord-files"></div>
+          <div class="coord-ranks" id="coord-ranks"></div>
+        </div>
+      </section>
+
+      <!-- ── Right panel ── -->
+      <aside class="side-panel right-panel">
+        <div class="panel-title">Moves</div>
+        <div class="move-list" id="move-list"></div>
+
+        <div class="action-btns">
+          <button class="action-btn" id="btn-resign" title="Resign">⚑ Resign</button>
+          <button class="action-btn" id="btn-draw" title="Offer Draw">½ Draw</button>
+          <button class="action-btn" id="btn-flip" title="Flip Board">⇅ Flip</button>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- chess.js 0.10 — move validation client-side -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <!-- Socket.IO client (served by our server) -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>

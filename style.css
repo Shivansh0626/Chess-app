@@ -1,0 +1,309 @@
+/* ── Reset ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+/* ── Design tokens ──────────────────────────────────────────────────────────── */
+:root {
+  --bg:           #1a1a1a;
+  --surface:      #242424;
+  --surface2:     #2c2c2c;
+  --border:       #333;
+  --gold:         #d4a843;
+  --gold-dim:     #8a6b25;
+  --text:         #ddd;
+  --muted:        #666;
+  --green:        #4caf50;
+  --red:          #e74c3c;
+
+  /* Board colours — classic dark green */
+  --sq-light:     #f0d9b5;
+  --sq-dark:      #b58863;
+  --sq-sel:       rgba(20, 85, 30, 0.5);
+  --sq-move:      rgba(20, 85, 30, 0.4);
+  --sq-last:      rgba(205, 210, 106, 0.4);
+  --sq-check:     rgba(220, 50, 30, 0.55);
+
+  --board-size:   min(70vmin, 640px);
+  --sq-size:      calc(var(--board-size) / 8);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+
+/* ── Overlays ─────────────────────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.72);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.overlay.hidden { display: none; }
+
+.overlay-box {
+  background: #1e1e1e; border: 1px solid #333;
+  border-radius: 16px; padding: 40px;
+  text-align: center; max-width: 420px; width: 90%;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+.overlay-icon { font-size: 52px; margin-bottom: 16px; }
+.overlay-box h2 { font-size: 1.8rem; font-weight: 600; margin-bottom: 8px; }
+.overlay-box p { color: var(--muted); margin-bottom: 16px; }
+
+.share-row { display: flex; gap: 8px; margin-top: 8px; }
+.share-link {
+  flex: 1; padding: 10px 12px;
+  background: rgba(212,168,67,.08); border: 1px solid var(--gold-dim);
+  border-radius: 8px; color: var(--gold);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-align: left;
+}
+.copy-btn {
+  padding: 10px 14px;
+  background: transparent; border: 1px solid #333;
+  border-radius: 8px; color: var(--muted);
+  cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+  transition: all 0.2s; white-space: nowrap;
+}
+.copy-btn:hover, .copy-btn.copied { border-color: var(--gold); color: var(--gold); }
+
+/* ── Banner ───────────────────────────────────────────────────────────────── */
+.banner {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+  z-index: 50; background: #2a2a1e; border: 1px solid var(--gold-dim);
+  border-radius: 10px; padding: 12px 20px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  font-size: 1rem;
+}
+.banner.hidden { display: none; }
+.banner-btn {
+  padding: 7px 18px; border-radius: 6px; cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  border: 1px solid transparent; transition: all 0.15s;
+}
+.banner-btn.accept  { background: var(--green); color: #fff; }
+.banner-btn.decline { background: transparent; border-color: #555; color: var(--muted); }
+.banner-btn:hover { opacity: 0.85; }
+
+/* ── Buttons (shared) ─────────────────────────────────────────────────────── */
+.btn {
+  display: inline-block; padding: 12px 24px;
+  background: var(--gold); color: #0e0e0e;
+  border: none; border-radius: 8px; cursor: pointer; text-decoration: none;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+  font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  transition: all 0.2s;
+}
+.btn:hover { background: #e8bd54; }
+.btn.secondary {
+  background: transparent; color: var(--gold); border: 1px solid var(--gold-dim);
+}
+.btn.secondary:hover { background: rgba(212,168,67,.1); }
+
+/* ── App layout ──────────────────────────────────────────────────────────── */
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── Top bar ─────────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px; height: 48px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.logo-link { color: var(--gold); text-decoration: none; font-size: 1.15rem; font-weight: 600; }
+.game-code {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  color: var(--muted); margin-left: auto;
+}
+.share-btn {
+  padding: 6px 14px; background: transparent; border: 1px solid var(--border);
+  border-radius: 6px; color: var(--muted); cursor: pointer;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+  transition: all 0.2s;
+}
+.share-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── Game layout ─────────────────────────────────────────────────────────── */
+.game-layout {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  gap: 20px; padding: 16px; overflow: hidden;
+}
+
+/* ── Side panels ─────────────────────────────────────────────────────────── */
+.side-panel {
+  display: flex; flex-direction: column;
+  width: 200px; height: var(--board-size);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; flex-shrink: 0;
+}
+
+/* ── Player card ─────────────────────────────────────────────────────────── */
+.player-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.player-card.active { background: rgba(212,168,67,.07); }
+.player-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.player-avatar.white { background: #f0d9b5; }
+.player-avatar.black { background: #3a2a1e; }
+.player-info { flex: 1; min-width: 0; }
+.player-name { display: block; font-size: 0.95rem; font-weight: 600; }
+.player-status { display: block; font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+/* ── Clock ───────────────────────────────────────────────────────────────── */
+.clock {
+  font-family: 'JetBrains Mono', monospace; font-size: 1.1rem;
+  font-weight: 500; color: var(--text); flex-shrink: 0;
+}
+.clock.low { color: var(--red); animation: pulse 1s ease infinite; }
+.clock.active { color: var(--gold); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+/* ── Captured pieces ─────────────────────────────────────────────────────── */
+.captured-row {
+  padding: 6px 14px; min-height: 28px;
+  font-size: 0.85rem; color: var(--muted); letter-spacing: -2px;
+  line-height: 1.6;
+}
+.score-diff { padding: 0 14px; color: var(--gold); font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; }
+.spacer { flex: 1; }
+
+/* ── Move list ───────────────────────────────────────────────────────────── */
+.panel-title {
+  padding: 10px 14px; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+.move-list { flex: 1; overflow-y: auto; padding: 6px; }
+.move-list::-webkit-scrollbar { width: 4px; }
+.move-list::-webkit-scrollbar-track { background: transparent; }
+.move-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.move-row {
+  display: grid; grid-template-columns: 28px 1fr 1fr;
+  font-size: 0.88rem; border-radius: 4px; overflow: hidden;
+}
+.move-row:hover { background: var(--surface2); }
+.move-num {
+  padding: 4px 6px; color: var(--muted);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  display: flex; align-items: center;
+}
+.move-san {
+  padding: 4px 8px; cursor: pointer; border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace; transition: background 0.1s;
+}
+.move-san:hover { background: var(--surface2); }
+.move-san.current { background: rgba(212,168,67,.15); color: var(--gold); }
+
+/* ── Action buttons ──────────────────────────────────────────────────────── */
+.action-btns {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+}
+.action-btn {
+  padding: 11px 4px; background: transparent; border: none; border-right: 1px solid var(--border);
+  color: var(--muted); cursor: pointer; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 0.04em; transition: all 0.15s;
+}
+.action-btn:last-child { border-right: none; }
+.action-btn:hover { color: var(--text); background: var(--surface2); }
+.action-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* ── Board section ───────────────────────────────────────────────────────── */
+.board-section { flex-shrink: 0; }
+.board-wrap {
+  position: relative;
+  width: var(--board-size); height: var(--board-size);
+}
+
+/* ── The board grid ──────────────────────────────────────────────────────── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: var(--board-size); height: var(--board-size);
+  border: 3px solid #111;
+  box-shadow: 0 12px 50px rgba(0,0,0,.7);
+  border-radius: 2px;
+  user-select: none;
+}
+
+/* ── Squares ─────────────────────────────────────────────────────────────── */
+.sq {
+  position: relative; cursor: pointer;
+  width: var(--sq-size); height: var(--sq-size);
+  display: flex; align-items: center; justify-content: center;
+}
+.sq.light { background: var(--sq-light); }
+.sq.dark  { background: var(--sq-dark);  }
+
+.sq.selected   { background: var(--sq-sel) !important; }
+.sq.legal-move::after {
+  content: ''; position: absolute;
+  width: 30%; height: 30%; border-radius: 50%;
+  background: rgba(20, 85, 30, 0.5); pointer-events: none;
+}
+.sq.legal-capture::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: 50%; box-shadow: inset 0 0 0 4px rgba(20, 85, 30, 0.5);
+  pointer-events: none;
+}
+.sq.last-move  { background: var(--sq-last) !important; }
+.sq.in-check   { background: var(--sq-check) !important; }
+
+/* ── Coordinate labels ────────────────────────────────────────────────────── */
+.sq .coord-rank, .sq .coord-file {
+  position: absolute; font-size: calc(var(--sq-size) * 0.2);
+  font-family: 'JetBrains Mono', monospace; font-weight: 500;
+  line-height: 1; pointer-events: none;
+}
+.sq .coord-rank { top: 2px; left: 3px; }
+.sq .coord-file { bottom: 2px; right: 3px; }
+.sq.light .coord-rank, .sq.light .coord-file { color: var(--sq-dark); }
+.sq.dark  .coord-rank, .sq.dark  .coord-file  { color: var(--sq-light); }
+
+/* ── Pieces ──────────────────────────────────────────────────────────────── */
+.piece {
+  width: 88%; height: 88%;
+  background-size: contain; background-repeat: no-repeat; background-position: center;
+  position: relative; z-index: 1; pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  transition: transform 0.05s;
+}
+
+/* ── Promotion modal ─────────────────────────────────────────────────────── */
+.promo-modal {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center;
+}
+.promo-modal.hidden { display: none; }
+.promo-box {
+  background: #1e1e1e; border: 1px solid #444; border-radius: 12px;
+  padding: 24px; text-align: center;
+}
+.promo-box h3 { font-size: 1.2rem; margin-bottom: 16px; color: var(--muted); }
+.promo-choices { display: flex; gap: 12px; }
+.promo-piece {
+  width: 70px; height: 70px; cursor: pointer;
+  background: var(--surface2); border: 2px solid var(--border);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.promo-piece:hover { border-color: var(--gold); background: rgba(212,168,67,.1); }
+.promo-piece img { width: 56px; height: 56px; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 800px) {
+  :root { --board-size: min(95vmin, 480px); }
+  .side-panel { display: none; }
+  .game-layout { padding: 8px; }
+}
